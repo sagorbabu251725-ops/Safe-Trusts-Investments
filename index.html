@@ -1,0 +1,3186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Trust Investment - Premium Investment Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <!-- Ad SDK Integration -->
+    <script src='//libtl.com/sdk.js' data-zone='9898916' data-sdk='show_9898916'></script>
+    <style>
+        :root {
+            --primary: #FFD600;
+            --secondary: #00C853;
+            --accent: #FF6D00;
+            --danger: #FF4081;
+            --dark-blue: #0f172a;
+            --dark-purple: #1e1b4b;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-blue), var(--dark-purple));
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Authentication Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .auth-header p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(255, 214, 0, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: var(--dark-blue);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 214, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-id {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .user-greeting {
+            font-size: 18px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .language-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .language-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .tab.active {
+            background: rgba(255, 214, 0, 0.2);
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.03);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .balance {
+            color: var(--secondary);
+        }
+
+        .income {
+            color: var(--accent);
+        }
+
+        .referral-income {
+            color: var(--primary);
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .package-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .package-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .package-card:hover::before {
+            left: 100%;
+        }
+
+        .package-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+        }
+
+        .package-card.premium {
+            background: linear-gradient(135deg, rgba(255, 214, 0, 0.15), rgba(255, 109, 0, 0.1));
+            border: 1px solid rgba(255, 214, 0, 0.3);
+        }
+
+        .package-card.vip {
+            background: linear-gradient(135deg, rgba(255, 64, 129, 0.15), rgba(156, 39, 176, 0.1));
+            border: 1px solid rgba(255, 64, 129, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .package-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .package-badge {
+            background: var(--primary);
+            color: var(--dark-blue);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        .package-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .package-price {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(255, 214, 0, 0.3);
+        }
+
+        .package-details {
+            margin-bottom: 25px;
+        }
+
+        .package-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .package-detail:hover {
+            transform: translateX(5px);
+            border-bottom-color: var(--primary);
+        }
+
+        .package-detail i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        /* Ad Container Styles */
+        .ad-section {
+            margin: 20px 0;
+        }
+
+        .ad-type-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ad-type-tab {
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+            flex: 1;
+            text-align: center;
+        }
+
+        .ad-type-tab.active {
+            background: rgba(255, 214, 0, 0.2);
+            border-color: var(--primary);
+        }
+
+        .ad-type-content {
+            display: none;
+        }
+
+        .ad-type-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .ad-container {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .timer {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 20px 0;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .referral-link {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .referral-link input {
+            flex: 1;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .referral-link .btn {
+            width: auto;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .transaction-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s;
+        }
+
+        .transaction-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .transaction-amount.positive {
+            color: var(--secondary);
+        }
+
+        .transaction-amount.negative {
+            color: var(--danger);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left-color: var(--secondary);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        /* Floating Elements */
+        .floating-element {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 214, 0, 0.1), rgba(255, 109, 0, 0.1));
+            filter: blur(20px);
+            z-index: -1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            width: 120px;
+            height: 120px;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            top: 60%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            bottom: 20%;
+            left: 20%;
+            width: 60px;
+            height: 60px;
+            animation-delay: 4s;
+        }
+
+        /* Real Ad Container */
+        .real-ad-container {
+            width: 100%;
+            min-height: 250px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .real-ad-container iframe {
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            height: 100%;
+            min-height: 200px;
+        }
+
+        .ad-loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .ad-success {
+            text-align: center;
+            padding: 20px;
+            color: var(--secondary);
+        }
+
+        .ad-placeholder {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* YouTube Verification Section */
+        .youtube-verification {
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .youtube-verification h3 {
+            color: #FF0000;
+            margin-bottom: 15px;
+        }
+
+        .youtube-verification .btn {
+            background: #FF0000;
+            color: white;
+            width: auto;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* Package Ad Session */
+        .package-ad-session {
+            background: rgba(0, 200, 83, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(0, 200, 83, 0.3);
+        }
+
+        .package-ad-session h3 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .session-counter {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 15px 0;
+            color: var(--primary);
+        }
+
+        /* Support Section */
+        .support-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .support-section .icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        /* Admin Panel Styles */
+        .admin-panel {
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .admin-panel h3 {
+            color: #FF0000;
+            margin-bottom: 15px;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        /* Telegram Support */
+        .telegram-support {
+            background: linear-gradient(135deg, rgba(0, 136, 204, 0.2), rgba(0, 136, 204, 0.1));
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(0, 136, 204, 0.3);
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+
+        .telegram-support:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 136, 204, 0.2);
+        }
+
+        .telegram-support .icon {
+            font-size: 64px;
+            color: #0088cc;
+            margin-bottom: 20px;
+        }
+
+        .telegram-support h3 {
+            color: #0088cc;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .telegram-btn {
+            background: #0088cc;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .telegram-btn:hover {
+            background: #0077b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 136, 204, 0.4);
+        }
+
+        .rules-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .rules-container h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .rules-container ul {
+            padding-left: 20px;
+        }
+
+        .rules-container li {
+            margin-bottom: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(255, 64, 129, 0.3); }
+            to { box-shadow: 0 0 30px rgba(255, 64, 129, 0.6); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+
+            .nav-tabs {
+                gap: 5px;
+            }
+
+            .tab {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .packages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 5px;
+            }
+
+            .package-price {
+                font-size: 24px;
+            }
+
+            .ad-type-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <!-- Authentication Section -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 data-i18n="app_title">Safe Trust Investment</h1>
+                <p data-i18n="signin_prompt">Sign in to access your dashboard</p>
+                <div id="referralMessage" style="display: none; background: rgba(255,214,0,0.2); padding: 10px; border-radius: 8px; margin-top: 10px;">
+                    <i class="fas fa-gift"></i> <span data-i18n="referral_bonus">You will receive ৳30 bonus after registration!</span>
+                </div>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="email" data-i18n="email_label">Email</label>
+                    <input type="email" id="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" data-i18n="password_label">Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="name" id="nameLabel" style="display: none;" data-i18n="name_label">Full Name</label>
+                    <input type="text" id="name" class="form-control" style="display: none;">
+                </div>
+                <div class="form-group">
+                    <label for="phone" id="phoneLabel" style="display: none;" data-i18n="phone_label">Phone Number</label>
+                    <input type="text" id="phone" class="form-control" style="display: none;">
+                </div>
+                <div class="form-group">
+                    <label for="gender" id="genderLabel" style="display: none;" data-i18n="gender_label">Gender</label>
+                    <select id="gender" class="form-control" style="display: none;">
+                        <option value="" data-i18n="select_gender">Select Gender</option>
+                        <option value="male" data-i18n="male">Male</option>
+                        <option value="female" data-i18n="female">Female</option>
+                        <option value="other" data-i18n="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group" id="referralGroup" style="display: none;">
+                    <label for="referralCode" data-i18n="referral_code">Referral Code (Optional)</label>
+                    <input type="text" id="referralCode" class="form-control">
+                </div>
+                <button type="submit" class="btn" id="authButton" data-i18n="signin_button">Sign In</button>
+            </form>
+            <div class="auth-footer">
+                <p id="authToggle" data-i18n="no_account">Don't have an account? <a href="#" id="toggleLink" data-i18n="signup_link">Sign Up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div class="dashboard container" id="dashboard">
+        <div class="header">
+            <div class="logo" data-i18n="app_title">Safe Trust Investment</div>
+            <div class="user-info">
+                <button class="language-toggle" id="languageToggle">
+                    <span data-i18n="language">English</span>
+                </button>
+                <div class="user-greeting" id="userGreeting" data-i18n="welcome_user">Welcome, User!</div>
+                <div class="user-id">
+                    <span id="userId">Loading...</span>
+                    <button class="copy-btn" onclick="copyToClipboard('userId')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                <button class="btn btn-danger" onclick="logout()" data-i18n="logout_button">Logout</button>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="tab active" data-tab="dashboard-tab" data-i18n="dashboard_tab">Dashboard</div>
+            <div class="tab" data-tab="ads-tab" data-i18n="ads_tab">Ads</div>
+            <div class="tab" data-tab="referral-tab" data-i18n="referral_tab">Referral</div>
+            <div class="tab" data-tab="deposit-tab" data-i18n="deposit_tab">Deposit</div>
+            <div class="tab" data-tab="withdraw-tab" data-i18n="withdraw_tab">Withdraw</div>
+            <div class="tab" data-tab="packages-tab" data-i18n="packages_tab">Packages</div>
+            <div class="tab" data-tab="support-tab" data-i18n="support_tab">Support</div>
+            <div class="tab" data-tab="profile-tab" data-i18n="profile_tab">Profile</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard-tab">
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div data-i18n="balance_label">Balance</div>
+                    <div class="stat-value balance" id="totalBalance">৳0.00</div>
+                    <div data-i18n="available_funds">Available Funds</div>
+                </div>
+                <div class="card stat-card">
+                    <div data-i18n="total_income">Total Income</div>
+                    <div class="stat-value income" id="totalIncome">৳0.00</div>
+                    <div data-i18n="all_time_earnings">All Time Earnings</div>
+                </div>
+                <div class="card stat-card">
+                    <div data-i18n="referral_income">Referral Income</div>
+                    <div class="stat-value referral-income" id="referralIncome">৳0.00</div>
+                    <div data-i18n="from_referrals">From Referrals</div>
+                </div>
+                <div class="card stat-card">
+                    <div data-i18n="active_packages">Active Packages</div>
+                    <div class="stat-value" id="activePackagesCount">0</div>
+                    <div data-i18n="investment_plans">Investment Plans</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="quick_actions">Quick Actions</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;">
+                    <button class="btn btn-secondary" onclick="switchTab('deposit-tab')" data-i18n="deposit_button">Deposit</button>
+                    <button class="btn btn-accent" onclick="switchTab('packages-tab')" data-i18n="buy_package">Buy Package</button>
+                    <button class="btn" onclick="switchTab('ads-tab')" data-i18n="watch_ads">Watch Ads</button>
+                    <button class="btn" onclick="switchTab('referral-tab')" data-i18n="refer_friends">Refer Friends</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="daily_bonus">Daily Bonus</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p data-i18n="daily_bonus_desc">Claim your daily bonus of ৳5 for 7 consecutive days!</p>
+                        <p data-i18n="bonus_progress">Days claimed: <span id="bonusDays">0</span>/7</p>
+                    </div>
+                    <button class="btn" id="claimBonusBtn" data-i18n="claim_bonus">Claim Bonus</button>
+                </div>
+            </div>
+
+            <!-- YouTube Verification Section -->
+            <div class="card youtube-verification" id="youtubeVerificationCard">
+                <h3 data-i18n="youtube_verification">YouTube Verification</h3>
+                <p data-i18n="youtube_verification_desc">Subscribe to our YouTube channel and get ৳30 bonus!</p>
+                <div style="margin: 15px 0;">
+                    <a href="https://www.youtube.com/channel/UCf6ymTQOO8bStnpglIG4byw" target="_blank" class="btn" style="background: #FF0000; color: white;">
+                        <i class="fab fa-youtube"></i> Subscribe Now
+                    </a>
+                </div>
+                <div class="form-group">
+                    <label for="youtubeUsername" data-i18n="youtube_username">Your YouTube Username</label>
+                    <input type="text" id="youtubeUsername" class="form-control" placeholder="Enter your YouTube username">
+                </div>
+                <button class="btn" onclick="verifyYouTubeSubscription()" data-i18n="verify_subscription">Verify Subscription</button>
+            </div>
+
+            <!-- Admin Panel (Visible only to admin) -->
+            <div class="admin-panel" id="adminPanel" style="display: none;">
+                <h3><i class="fas fa-crown"></i> Admin Panel</h3>
+                <p>Add funds to user accounts for testing purposes</p>
+                
+                <div class="form-group">
+                    <label for="adminUserId">User ID</label>
+                    <input type="text" id="adminUserId" class="form-control" placeholder="Enter user ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="adminAmount">Amount (৳)</label>
+                    <input type="number" id="adminAmount" class="form-control" placeholder="Enter amount">
+                </div>
+                
+                <div class="admin-actions">
+                    <button class="btn btn-secondary" onclick="addFundsToUser('adBalance')">Add to Ad Balance</button>
+                    <button class="btn btn-accent" onclick="addFundsToUser('mainBalance')">Add to Main Balance</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="recent_transactions">Recent Transactions</div>
+                </div>
+                <div class="transaction-list" id="transactionList">
+                    <div class="transaction-item">
+                        <div>Welcome Bonus</div>
+                        <div class="transaction-amount positive">+৳30.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ads Tab -->
+        <div class="tab-content" id="ads-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="watch_earn">Watch Ads & Earn</div>
+                </div>
+                
+                <div class="rules-container">
+                    <h4 data-i18n="platform_rules">Platform Rules:</h4>
+                    <ul>
+                        <li data-i18n="rule1">You can watch maximum 10 regular ads per day</li>
+                        <li data-i18n="rule2">Each regular ad gives you ৳5 in your ad balance</li>
+                        <li data-i18n="rule3">You can watch maximum 3 package ads per day</li>
+                        <li data-i18n="rule4">Each package ad gives you income from your active packages</li>
+                        <li data-i18n="rule5">Money earned from ads cannot be withdrawn directly</li>
+                        <li data-i18n="rule6">Ad money can only be used to purchase investment packages</li>
+                        <li data-i18n="rule7">Only deposited money and package earnings can be withdrawn</li>
+                    </ul>
+                </div>
+                
+                <!-- Ad Type Tabs -->
+                <div class="ad-section">
+                    <div class="ad-type-tabs">
+                        <div class="ad-type-tab active" data-ad-type="regular-ad">
+                            <i class="fas fa-ad"></i>
+                            <span data-i18n="regular_ads">Regular Ads</span>
+                        </div>
+                        <div class="ad-type-tab" data-ad-type="package-ad">
+                            <i class="fas fa-box"></i>
+                            <span data-i18n="package_ads">Package Ads</span>
+                        </div>
+                    </div>
+
+                    <!-- Regular Ad Content -->
+                    <div class="ad-type-content active" id="regular-ad-content">
+                        <div class="ad-container">
+                            <p data-i18n="regular_ad_desc">Watch regular ads to earn money for purchasing packages</p>
+                            
+                            <!-- Real Ad Container -->
+                            <div class="real-ad-container" id="regularAdContainer">
+                                <div class="ad-loading" id="regularAdLoading">
+                                    <i class="fas fa-sync fa-spin" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                    <p data-i18n="loading_ad">Loading Advertisement...</p>
+                                    <p><small data-i18n="please_wait_ad">Please wait while we load the ad</small></p>
+                                </div>
+                                <div class="ad-success" id="regularAdSuccess" style="display: none;">
+                                    <i class="fas fa-check-circle" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                    <p data-i18n="ad_completed">Ad Completed Successfully!</p>
+                                    <p><small data-i18n="regular_ad_earned">৳5 has been added to your ad balance</small></p>
+                                </div>
+                            </div>
+                            
+                            <!-- Demo Ad Container -->
+                            <div id="regularAdDisplay">
+                                <div class="ad-placeholder">
+                                    <i class="fas fa-ad" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                    <p data-i18n="regular_ad_will_appear">Click "Start Regular Ad" to begin</p>
+                                    <p><small data-i18n="powered_by">Powered by Ad Network</small></p>
+                                </div>
+                            </div>
+                            
+                            <div class="timer" id="regularAdTimer" style="display: none;">30s</div>
+                            <div class="progress-bar" id="regularProgressBarContainer" style="display: none;">
+                                <div class="progress" id="regularAdProgress"></div>
+                            </div>
+                            <button class="btn" id="startRegularAdBtn" data-i18n="start_regular_ad">Start Regular Ad</button>
+                        </div>
+                    </div>
+
+                    <!-- Package Ad Content -->
+                    <div class="ad-type-content" id="package-ad-content">
+                        <div class="package-ad-session">
+                            <h3 data-i18n="package_ad_session">Package Ads</h3>
+                            <p data-i18n="package_ad_desc">Watch package ads to earn from your active packages! (Max 3 per day)</p>
+                            <div class="session-counter" data-i18n="session_counter">Today: <span id="packageAdCount">0</span>/3</div>
+                        </div>
+                        
+                        <div class="ad-container">
+                            <p data-i18n="package_ad_watch_desc">Watch package ads to receive income from your active investment packages</p>
+                            
+                            <!-- Real Ad Container -->
+                            <div class="real-ad-container" id="packageAdContainer">
+                                <div class="ad-loading" id="packageAdLoading">
+                                    <i class="fas fa-sync fa-spin" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                    <p data-i18n="loading_ad">Loading Advertisement...</p>
+                                    <p><small data-i18n="please_wait_ad">Please wait while we load the ad</small></p>
+                                </div>
+                                <div class="ad-success" id="packageAdSuccess" style="display: none;">
+                                    <i class="fas fa-check-circle" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                    <p data-i18n="ad_completed">Ad Completed Successfully!</p>
+                                    <p><small data-i18n="package_ad_earned">Package income has been added to your balance</small></p>
+                                </div>
+                            </div>
+                            
+                            <!-- Demo Ad Container -->
+                            <div id="packageAdDisplay">
+                                <div class="ad-placeholder">
+                                    <i class="fas fa-box" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                    <p data-i18n="package_ad_will_appear">Click "Start Package Ad" to begin</p>
+                                    <p><small data-i18n="package_ad_network">Package Ad Network</small></p>
+                                </div>
+                            </div>
+                            
+                            <div class="timer" id="packageAdTimer" style="display: none;">30s</div>
+                            <div class="progress-bar" id="packageProgressBarContainer" style="display: none;">
+                                <div class="progress" id="packageAdProgress"></div>
+                            </div>
+                            <button class="btn" id="startPackageAdBtn" data-i18n="start_package_ad">Start Package Ad</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-header">
+                    <div class="card-title" data-i18n="ad_statistics">Ad Statistics</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div class="stat-card">
+                        <div data-i18n="today_regular_ads">Today's Regular Ads</div>
+                        <div class="stat-value" id="todayRegularAds">0/10</div>
+                    </div>
+                    <div class="stat-card">
+                        <div data-i18n="today_package_ads">Today's Package Ads</div>
+                        <div class="stat-value" id="todayPackageAds">0/3</div>
+                    </div>
+                    <div class="stat-card">
+                        <div data-i18n="total_ad_earnings">Total Ad Earnings</div>
+                        <div class="stat-value" id="adEarnings">৳0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div data-i18n="available_ad_balance">Available Ad Balance</div>
+                        <div class="stat-value" id="availableAdBalance">৳0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Tab -->
+        <div class="tab-content" id="referral-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="referral_program">Referral Program</div>
+                </div>
+                <p data-i18n="referral_desc">Earn ৳30 for each friend who signs up using your referral link</p>
+                
+                <div class="form-group">
+                    <label data-i18n="referral_link">Your Referral Link</label>
+                    <div class="referral-link">
+                        <input type="text" id="referralLink" class="form-control" value="Loading..." readonly>
+                        <button class="btn" onclick="copyToClipboard('referralLink')" data-i18n="copy_button">Copy</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div data-i18n="total_referrals">Total Referrals</div>
+                        <div class="stat-value" id="totalReferrals">0</div>
+                        <div data-i18n="all_referrals">All Referrals</div>
+                    </div>
+                    <div class="stat-card">
+                        <div data-i18n="referral_income">Referral Income</div>
+                        <div class="stat-value" id="referralIncomeTab">৳0.00</div>
+                        <div data-i18n="total_earnings">Total Earnings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div data-i18n="successful_referrals">Successful Referrals</div>
+                        <div class="stat-value" id="successfulReferrals">0</div>
+                        <div data-i18n="qualified_referrals">Qualified Referrals</div>
+                    </div>
+                    <div class="stat-card">
+                        <div data-i18n="withdrawal_eligibility">Withdrawal Eligibility</div>
+                        <div class="stat-value" id="withdrawalEligibility">No</div>
+                        <div data-i18n="min_5_referrals">Min 5 referrals required</div>
+                    </div>
+                </div>
+
+                <div class="rules-container">
+                    <h4 data-i18n="referral_rules">Referral Rules:</h4>
+                    <ul>
+                        <li data-i18n="referral_rule1">You get ৳30 for each successful referral</li>
+                        <li data-i18n="referral_rule2">Referral must sign up and make at least one deposit</li>
+                        <li data-i18n="referral_rule3">Minimum 5 successful referrals required for withdrawal (if no deposit)</li>
+                        <li data-i18n="referral_rule4">Referral bonus is credited immediately</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposit Tab -->
+        <div class="tab-content" id="deposit-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="deposit_funds">Deposit Funds</div>
+                </div>
+                <p data-i18n="deposit_desc">Deposit money using bKash or Nagad to purchase investment packages</p>
+                
+                <div class="form-group">
+                    <label for="depositAmount" data-i18n="amount_label">Amount (৳)</label>
+                    <input type="number" id="depositAmount" class="form-control" min="100" placeholder="Minimum: ৳100" data-i18n-placeholder="min_amount">
+                </div>
+                
+                <div class="form-group">
+                    <label for="paymentMethod" data-i18n="payment_method">Payment Method</label>
+                    <select id="paymentMethod" class="form-control">
+                        <option value="bkash">bKash</option>
+                        <option value="nagad">Nagad</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label data-i18n="send_money">Send money to:</label>
+                    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: 600;">01746629972</div>
+                        <div style="font-size: 14px; margin-top: 5px;" data-i18n="account_name">Account: Safe Trust Investment</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="transactionId" data-i18n="transaction_id">Transaction ID</label>
+                    <input type="text" id="transactionId" class="form-control" placeholder="Enter your transaction ID" data-i18n-placeholder="enter_transaction_id">
+                </div>
+                
+                <div class="form-group">
+                    <label for="depositNote" data-i18n="deposit_note">Deposit Note (Optional)</label>
+                    <textarea id="depositNote" class="form-control" rows="3" placeholder="Add any additional information about your deposit"></textarea>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="submitDeposit()" data-i18n="submit_deposit">Submit Deposit Request</button>
+            </div>
+
+            <!-- Deposit History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="deposit_history">Deposit History</div>
+                </div>
+                <div class="transaction-list" id="depositHistory">
+                    <!-- Deposit history will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Withdraw Tab -->
+        <div class="tab-content" id="withdraw-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="withdraw_funds">Withdraw Funds</div>
+                </div>
+                <p data-i18n="withdraw_desc">Withdraw your earnings to bKash or Nagad</p>
+                
+                <div class="form-group">
+                    <label for="withdrawAmount" data-i18n="amount_label">Amount (৳)</label>
+                    <input type="number" id="withdrawAmount" class="form-control" min="1000" max="50000" placeholder="Min: ৳1000, Max: ৳50000" data-i18n-placeholder="min_max_amount">
+                </div>
+                
+                <div class="form-group">
+                    <label for="withdrawMethod" data-i18n="payment_method">Payment Method</label>
+                    <select id="withdrawMethod" class="form-control">
+                        <option value="bkash">bKash</option>
+                        <option value="nagad">Nagad</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="accountNumber" data-i18n="account_number">Account Number</label>
+                    <input type="text" id="accountNumber" class="form-control" placeholder="Enter your bKash/Nagad number" data-i18n-placeholder="enter_account_number">
+                </div>
+                
+                <div class="rules-container">
+                    <h4 data-i18n="withdrawal_rules">Withdrawal Rules:</h4>
+                    <ul>
+                        <li data-i18n="withdraw_rule1">Minimum 5 successful referrals required (if no deposit)</li>
+                        <li data-i18n="withdraw_rule2">If you have deposited, no referral requirement</li>
+                        <li data-i18n="withdraw_rule3">Minimum withdrawal: ৳1000</li>
+                        <li data-i18n="withdraw_rule4">Maximum withdrawal: ৳50000</li>
+                        <li data-i18n="withdraw_rule5">Money earned from ads cannot be withdrawn</li>
+                        <li data-i18n="withdraw_rule6">Only deposited money and package earnings can be withdrawn</li>
+                        <li data-i18n="withdraw_rule7">Withdrawals processed within 24 hours</li>
+                    </ul>
+                </div>
+                
+                <button class="btn btn-accent" onclick="submitWithdrawal()" data-i18n="submit_withdrawal">Submit Withdrawal Request</button>
+            </div>
+        </div>
+
+        <!-- Packages Tab -->
+        <div class="tab-content" id="packages-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="investment_packages">Investment Packages</div>
+                </div>
+                <p data-i18n="packages_desc">Purchase packages using your balance (Ad Balance + Main Balance) to earn daily income. Watch package ads daily to receive package income.</p>
+                
+                <div class="packages-grid" id="packagesContainer">
+                    <!-- Packages will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Tab -->
+        <div class="tab-content" id="support-tab">
+            <div class="telegram-support">
+                <div class="icon">
+                    <i class="fab fa-telegram"></i>
+                </div>
+                <h3 data-i18n="telegram_support">24/7 Telegram Support</h3>
+                <p data-i18n="telegram_support_desc">Join our Telegram group for instant support and direct communication with admin</p>
+                <a href="https://t.me/+MsKS29pA1TkwYzU1" target="_blank" class="telegram-btn">
+                    <i class="fab fa-telegram"></i>
+                    <span data-i18n="join_telegram_group">Join Telegram Group</span>
+                </a>
+                <p style="margin-top: 15px; font-size: 14px; opacity: 0.8;" data-i18n="telegram_note">Get instant responses from our support team and admin</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="contact_admin">Contact Admin Directly</div>
+                </div>
+                <div style="text-align: center; padding: 20px;">
+                    <p data-i18n="admin_contact_desc">For urgent issues or direct communication with admin, use the Telegram group above.</p>
+                    <p style="margin-top: 10px; color: var(--primary);" data-i18n="quick_response">We guarantee quick response times!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Tab -->
+        <div class="tab-content" id="profile-tab">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" data-i18n="profile_settings">Profile Settings</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="profileName" data-i18n="name_label">Full Name</label>
+                    <input type="text" id="profileName" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="profileEmail" data-i18n="email_label">Email</label>
+                    <input type="email" id="profileEmail" class="form-control" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="profileGender" data-i18n="gender_label">Gender</label>
+                    <select id="profileGender" class="form-control">
+                        <option value="" data-i18n="select_gender">Select Gender</option>
+                        <option value="male" data-i18n="male">Male</option>
+                        <option value="female" data-i18n="female">Female</option>
+                        <option value="other" data-i18n="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="profilePhone" data-i18n="phone_number">Phone Number</label>
+                    <input type="text" id="profilePhone" class="form-control">
+                </div>
+                
+                <button class="btn" onclick="updateProfile()" data-i18n="update_profile">Update Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Firebase and App Script -->
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDtrDl1Eq2bO7ImrZTtRWtzNSIowZ3jghE",
+            authDomain: "safe-trust-investment-ead55.firebaseapp.com",
+            databaseURL: "https://safe-trust-investment-ead55-default-rtdb.firebaseio.com",
+            projectId: "safe-trust-investment-ead55",
+            storageBucket: "safe-trust-investment-ead55.firebasestorage.app",
+            messagingSenderId: "695800646092",
+            appId: "1:695800646092:web:c4fd66189213e9b4403569"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Global variables
+        let currentUser = null;
+        let regularAdTimer = null;
+        let packageAdTimer = null;
+        let adTimeLeft = 30;
+        let adProgress = 0;
+        let todayRegularAds = 0;
+        let todayPackageAds = 0;
+        let currentLanguage = 'en';
+        let isAdPlaying = false;
+        let adBalance = 0;
+        let mainBalance = 0;
+        let referralCode = null;
+        let currentAdType = 'regular';
+        let userReferralCode = '';
+
+        // Admin emails (you can add more admin emails here)
+        const adminEmails = ['admin@safetrust.com', 'test@admin.com'];
+
+        // Language translations
+        const translations = {
+            en: {
+                // Authentication
+                "app_title": "Safe Trust Investment",
+                "signin_prompt": "Sign in to access your dashboard",
+                "email_label": "Email",
+                "password_label": "Password",
+                "name_label": "Full Name",
+                "phone_label": "Phone Number",
+                "gender_label": "Gender",
+                "select_gender": "Select Gender",
+                "male": "Male",
+                "female": "Female",
+                "other": "Other",
+                "signin_button": "Sign In",
+                "no_account": "Don't have an account?",
+                "signup_link": "Sign Up",
+                "language": "English",
+                "referral_bonus": "You will receive ৳30 bonus after registration!",
+                "referral_code": "Referral Code (Optional)",
+                
+                // Dashboard
+                "dashboard_tab": "Dashboard",
+                "ads_tab": "Ads",
+                "referral_tab": "Referral",
+                "deposit_tab": "Deposit",
+                "withdraw_tab": "Withdraw",
+                "packages_tab": "Packages",
+                "support_tab": "Support",
+                "profile_tab": "Profile",
+                "logout_button": "Logout",
+                "welcome_user": "Welcome, User!",
+                
+                // Stats
+                "balance_label": "Balance",
+                "total_income": "Total Income",
+                "referral_income": "Referral Income",
+                "active_packages": "Active Packages",
+                "available_funds": "Available Funds",
+                "all_time_earnings": "All Time Earnings",
+                "from_referrals": "From Referrals",
+                "investment_plans": "Investment Plans",
+                
+                // Actions
+                "quick_actions": "Quick Actions",
+                "deposit_button": "Deposit",
+                "buy_package": "Buy Package",
+                "watch_ads": "Watch Ads",
+                "refer_friends": "Refer Friends",
+                
+                // Daily Bonus
+                "daily_bonus": "Daily Bonus",
+                "daily_bonus_desc": "Claim your daily bonus of ৳5 for 7 consecutive days!",
+                "bonus_progress": "Days claimed:",
+                "claim_bonus": "Claim Bonus",
+                "bonus_completed": "Bonus Completed",
+                "bonus_claimed": "Already Claimed",
+                
+                // YouTube Verification
+                "youtube_verification": "YouTube Verification",
+                "youtube_verification_desc": "Subscribe to our YouTube channel and get ৳30 bonus!",
+                "youtube_username": "Your YouTube Username",
+                "verify_subscription": "Verify Subscription",
+                
+                // Transactions
+                "recent_transactions": "Recent Transactions",
+                "deposit_history": "Deposit History",
+                
+                // Ads
+                "watch_earn": "Watch Ads & Earn",
+                "regular_ads": "Regular Ads",
+                "package_ads": "Package Ads",
+                "regular_ad_desc": "Watch regular ads to earn money for purchasing packages",
+                "package_ad_desc": "Watch package ads to earn from your active packages! (Max 3 per day)",
+                "regular_ad_will_appear": "Click \"Start Regular Ad\" to begin",
+                "package_ad_will_appear": "Click \"Start Package Ad\" to begin",
+                "start_regular_ad": "Start Regular Ad",
+                "start_package_ad": "Start Package Ad",
+                "ad_statistics": "Ad Statistics",
+                "today_regular_ads": "Today's Regular Ads",
+                "today_package_ads": "Today's Package Ads",
+                "total_ad_earnings": "Total Ad Earnings",
+                "available_ad_balance": "Available Ad Balance",
+                "total_earnings": "Total Earnings",
+                "loading_ad": "Loading Advertisement...",
+                "please_wait_ad": "Please wait while we load the ad",
+                "ad_completed": "Ad Completed Successfully!",
+                "regular_ad_earned": "৳5 has been added to your ad balance",
+                "package_ad_earned": "Package income has been added to your balance",
+                "powered_by": "Powered by Ad Network",
+                "package_ad_network": "Package Ad Network",
+                "simulated_ad": "Simulated Advertisement",
+                "demo_ad": "Demo Ad: Safe Trust Investment Platform",
+                "watching_ad": "Watching...",
+                "package_ad_session": "Package Ads",
+                "package_ad_watch_desc": "Watch package ads to receive income from your active investment packages",
+                "session_counter": "Today:",
+                
+                // Platform Rules
+                "platform_rules": "Platform Rules:",
+                "rule1": "You can watch maximum 10 regular ads per day",
+                "rule2": "Each regular ad gives you ৳5 in your ad balance",
+                "rule3": "You can watch maximum 3 package ads per day",
+                "rule4": "Each package ad gives you income from your active packages",
+                "rule5": "Money earned from ads cannot be withdrawn directly",
+                "rule6": "Ad money can only be used to purchase investment packages",
+                "rule7": "Only deposited money and package earnings can be withdrawn",
+                
+                // Referral
+                "referral_program": "Referral Program",
+                "referral_desc": "Earn ৳30 for each friend who signs up using your referral link",
+                "referral_link": "Your Referral Link",
+                "copy_button": "Copy",
+                "total_referrals": "Total Referrals",
+                "all_referrals": "All Referrals",
+                "referral_income": "Referral Income",
+                "successful_referrals": "Successful Referrals",
+                "qualified_referrals": "Qualified Referrals",
+                "withdrawal_eligibility": "Withdrawal Eligibility",
+                "min_5_referrals": "Min 5 referrals required",
+                "referral_rules": "Referral Rules:",
+                "referral_rule1": "You get ৳30 for each successful referral",
+                "referral_rule2": "Referral must sign up and make at least one deposit",
+                "referral_rule3": "Minimum 5 successful referrals required for withdrawal (if no deposit)",
+                "referral_rule4": "Referral bonus is credited immediately",
+                
+                // Deposit
+                "deposit_funds": "Deposit Funds",
+                "deposit_desc": "Deposit money using bKash or Nagad to purchase investment packages",
+                "amount_label": "Amount (৳)",
+                "payment_method": "Payment Method",
+                "send_money": "Send money to:",
+                "account_name": "Account: Safe Trust Investment",
+                "transaction_id": "Transaction ID",
+                "deposit_note": "Deposit Note (Optional)",
+                "submit_deposit": "Submit Deposit Request",
+                "min_amount": "Minimum: ৳100",
+                "enter_transaction_id": "Enter your transaction ID",
+                
+                // Withdraw
+                "withdraw_funds": "Withdraw Funds",
+                "withdraw_desc": "Withdraw your earnings to bKash or Nagad",
+                "account_number": "Account Number",
+                "withdrawal_rules": "Withdrawal Rules:",
+                "withdraw_rule1": "Minimum 5 successful referrals required (if no deposit)",
+                "withdraw_rule2": "If you have deposited, no referral requirement",
+                "withdraw_rule3": "Minimum withdrawal: ৳1000",
+                "withdraw_rule4": "Maximum withdrawal: ৳50000",
+                "withdraw_rule5": "Money earned from ads cannot be withdrawn",
+                "withdraw_rule6": "Only deposited money and package earnings can be withdrawn",
+                "withdraw_rule7": "Withdrawals processed within 24 hours",
+                "submit_withdrawal": "Submit Withdrawal Request",
+                "min_max_amount": "Min: ৳1000, Max: ৳50000",
+                "enter_account_number": "Enter your bKash/Nagad number",
+                
+                // Packages
+                "investment_packages": "Investment Packages",
+                "packages_desc": "Purchase packages using your balance (Ad Balance + Main Balance) to earn daily income. Watch package ads daily to receive package income.",
+                "daily_income": "Daily Income:",
+                "duration": "Duration:",
+                "total_income": "Total Income:",
+                "profit": "Profit:",
+                "purchase_now": "Purchase Now",
+                "insufficient_balance": "Insufficient Balance",
+                
+                // Support
+                "telegram_support": "24/7 Telegram Support",
+                "telegram_support_desc": "Join our Telegram group for instant support and direct communication with admin",
+                "join_telegram_group": "Join Telegram Group",
+                "telegram_note": "Get instant responses from our support team and admin",
+                "contact_admin": "Contact Admin Directly",
+                "admin_contact_desc": "For urgent issues or direct communication with admin, use the Telegram group above.",
+                "quick_response": "We guarantee quick response times!",
+                
+                // Profile
+                "profile_settings": "Profile Settings",
+                "phone_number": "Phone Number",
+                "update_profile": "Update Profile"
+            },
+            bn: {
+                // Authentication
+                "app_title": "সেফ ট্রাস্ট ইনভেস্টমেন্ট",
+                "signin_prompt": "আপনার ড্যাশবোর্ড অ্যাক্সেস করতে সাইন ইন করুন",
+                "email_label": "ইমেইল",
+                "password_label": "পাসওয়ার্ড",
+                "name_label": "পুরো নাম",
+                "phone_label": "ফোন নম্বর",
+                "gender_label": "লিঙ্গ",
+                "select_gender": "লিঙ্গ নির্বাচন করুন",
+                "male": "পুরুষ",
+                "female": "মহিলা",
+                "other": "অন্যান্য",
+                "signin_button": "সাইন ইন",
+                "no_account": "অ্যাকাউন্ট নেই?",
+                "signup_link": "সাইন আপ",
+                "language": "বাংলা",
+                "referral_bonus": "রেজিস্ট্রেশন完成后 আপনি ৳30 বোনাস পাবেন!",
+                "referral_code": "রেফারেল কোড (ঐচ্ছিক)",
+                
+                // Dashboard
+                "dashboard_tab": "ড্যাশবোর্ড",
+                "ads_tab": "বিজ্ঞাপন",
+                "referral_tab": "রেফারেল",
+                "deposit_tab": "ডিপোজিট",
+                "withdraw_tab": "উইথড্র",
+                "packages_tab": "প্যাকেজ",
+                "support_tab": "সাপোর্ট",
+                "profile_tab": "প্রোফাইল",
+                "logout_button": "লগআউট",
+                "welcome_user": "স্বাগতম, ইউজার!",
+                
+                // Stats
+                "balance_label": "ব্যালেন্স",
+                "total_income": "মোট আয়",
+                "referral_income": "রেফারেল আয়",
+                "active_packages": "একটিভ প্যাকেজ",
+                "available_funds": "উপলব্ধ ফান্ড",
+                "all_time_earnings": "সর্বমোট আয়",
+                "from_referrals": "রেফারেল থেকে",
+                "investment_plans": "ইনভেস্টমেন্ট প্ল্যান",
+                
+                // Actions
+                "quick_actions": "দ্রুত অ্যাকশন",
+                "deposit_button": "ডিপোজিট",
+                "buy_package": "প্যাকেজ কিনুন",
+                "watch_ads": "বিজ্ঞাপন দেখুন",
+                "refer_friends": "বন্ধুদের রেফার করুন",
+                
+                // Daily Bonus
+                "daily_bonus": "দৈনিক বোনাস",
+                "daily_bonus_desc": "৭ দিন পর্যন্ত দৈনিক ৳৫ বোনাস পান!",
+                "bonus_progress": "দাবি করা দিন:",
+                "claim_bonus": "বোনাস দাবি করুন",
+                "bonus_completed": "বোনাস সম্পূর্ণ",
+                "bonus_claimed": "ইতিমধ্যে দাবি করা হয়েছে",
+                
+                // YouTube Verification
+                "youtube_verification": "ইউটিউব ভেরিফিকেশন",
+                "youtube_verification_desc": "আমাদের ইউটিউব চ্যানেল সাবস্ক্রাইব করুন এবং ৳30 বোনাস পান!",
+                "youtube_username": "আপনার ইউটিউব ইউজারনেম",
+                "verify_subscription": "সাবস্ক্রিপশন ভেরিফাই করুন",
+                
+                // Transactions
+                "recent_transactions": "সাম্প্রতিক লেনদেন",
+                "deposit_history": "ডিপোজিট ইতিহাস",
+                
+                // Ads
+                "watch_earn": "বিজ্ঞাপন দেখুন ও আয় করুন",
+                "regular_ads": "নিয়মিত বিজ্ঞাপন",
+                "package_ads": "প্যাকেজ বিজ্ঞাপন",
+                "regular_ad_desc": "প্যাকেজ কেনার জন্য টাকা আয় করতে নিয়মিত বিজ্ঞাপন দেখুন",
+                "package_ad_desc": "আপনার সক্রিয় প্যাকেজ থেকে আয় করতে প্যাকেজ বিজ্ঞাপন দেখুন! (সর্বোচ্চ ৩টি/দিন)",
+                "regular_ad_will_appear": "\"নিয়মিত বিজ্ঞাপন শুরু করুন\" ক্লিক করুন",
+                "package_ad_will_appear": "\"প্যাকেজ বিজ্ঞাপন শুরু করুন\" ক্লিক করুন",
+                "start_regular_ad": "নিয়মিত বিজ্ঞাপন শুরু করুন",
+                "start_package_ad": "প্যাকেজ বিজ্ঞাপন শুরু করুন",
+                "ad_statistics": "বিজ্ঞাপন পরিসংখ্যান",
+                "today_regular_ads": "আজকের নিয়মিত বিজ্ঞাপন",
+                "today_package_ads": "আজকের প্যাকেজ বিজ্ঞাপন",
+                "total_ad_earnings": "মোট বিজ্ঞাপন আয়",
+                "available_ad_balance": "উপলব্ধ বিজ্ঞাপন ব্যালেন্স",
+                "total_earnings": "মোট আয়",
+                "loading_ad": "বিজ্ঞাপন লোড হচ্ছে...",
+                "please_wait_ad": "বিজ্ঞাপন লোড হওয়া পর্যন্ত অপেক্ষা করুন",
+                "ad_completed": "বিজ্ঞাপন সফলভাবে সম্পন্ন হয়েছে!",
+                "regular_ad_earned": "৳৫ আপনার বিজ্ঞাপন ব্যালেন্সে যোগ করা হয়েছে",
+                "package_ad_earned": "প্যাকেজ আয় আপনার ব্যালেন্সে যোগ করা হয়েছে",
+                "powered_by": "Ad Network দ্বারা চালিত",
+                "package_ad_network": "প্যাকেজ বিজ্ঞাপন নেটওয়ার্ক",
+                "simulated_ad": "সিমুলেটেড বিজ্ঞাপন",
+                "demo_ad": "ডেমো বিজ্ঞাপন: সেফ ট্রাস্ট ইনভেস্টমেন্ট প্ল্যাটফর্ম",
+                "watching_ad": "দেখছেন...",
+                "package_ad_session": "প্যাকেজ বিজ্ঞাপন",
+                "package_ad_watch_desc": "আপনার সক্রিয় বিনিয়োগ প্যাকেজ থেকে আয় পেতে প্যাকেজ বিজ্ঞাপন দেখুন",
+                "session_counter": "আজ:",
+                
+                // Platform Rules
+                "platform_rules": "প্ল্যাটফর্ম নিয়ম:",
+                "rule1": "আপনি দিনে সর্বোচ্চ ১০টি নিয়মিত বিজ্ঞাপন দেখতে পারেন",
+                "rule2": "প্রতিটি নিয়মিত বিজ্ঞাপন আপনাকে ৳5 দেবে আপনার বিজ্ঞাপন ব্যালেন্সে",
+                "rule3": "আপনি দিনে সর্বোচ্চ ৩টি প্যাকেজ বিজ্ঞাপন দেখতে পারেন",
+                "rule4": "প্রতিটি প্যাকেজ বিজ্ঞাপন আপনাকে আপনার সক্রিয় প্যাকেজ থেকে আয় দেবে",
+                "rule5": "বিজ্ঞাপন থেকে আয় করা টাকা সরাসরি উত্তোলন করা যাবে না",
+                "rule6": "বিজ্ঞাপনের টাকা শুধুমাত্র ইনভেস্টমেন্ট প্যাকেজ কেনার জন্য ব্যবহার করা যাবে",
+                "rule7": "শুধুমাত্র ডিপোজিট করা টাকা এবং প্যাকেজ আয় উত্তোলন করা যাবে",
+                
+                // Referral
+                "referral_program": "রেফারেল প্রোগ্রাম",
+                "referral_desc": "আপনার রেফারেল লিংক ব্যবহার করে সাইন আপ করা প্রতিটি বন্ধুর জন্য ৳৩০ আয় করুন",
+                "referral_link": "আপনার রেফারেল লিংক",
+                "copy_button": "কপি",
+                "total_referrals": "মোট রেফারেল",
+                "all_referrals": "সব রেফারেল",
+                "referral_income": "রেফারেল আয়",
+                "successful_referrals": "সফল রেফারেল",
+                "qualified_referrals": "যোগ্য রেফারেল",
+                "withdrawal_eligibility": "উত্তোলনের যোগ্যতা",
+                "min_5_referrals": "ন্যূনতম ৫টি রেফারেল প্রয়োজন",
+                "referral_rules": "রেফারেল নিয়ম:",
+                "referral_rule1": "প্রতিটি সফল রেফারেলের জন্য আপনি ৳30 পাবেন",
+                "referral_rule2": "রেফারেলকে সাইন আপ করে至少 একটি ডিপোজিট করতে হবে",
+                "referral_rule3": "উত্তোলনের জন্য ন্যূনতম 5টি সফল রেফারেল প্রয়োজন (যদি ডিপোজিট না থাকে)",
+                "referral_rule4": "রেফারেল বোনাস অবিলম্বে ক্রেডিট করা হয়",
+                
+                // Deposit
+                "deposit_funds": "ফান্ড ডিপোজিট",
+                "deposit_desc": "bKash বা Nagad ব্যবহার করে টাকা ডিপোজিট করুন এবং ইনভেস্টমেন্ট প্যাকেজ কিনুন",
+                "amount_label": "পরিমাণ (৳)",
+                "payment_method": "পেমেন্ট মাধ্যম",
+                "send_money": "টাকা পাঠান:",
+                "account_name": "অ্যাকাউন্ট: সেফ ট্রাস্ট ইনভেস্টমেন্ট",
+                "transaction_id": "লেনদেন আইডি",
+                "deposit_note": "ডিপোজিট নোট (ঐচ্ছিক)",
+                "submit_deposit": "ডিপোজিট রিকোয়েস্ট সাবমিট করুন",
+                "min_amount": "ন্যূনতম: ৳১০০",
+                "enter_transaction_id": "আপনার লেনদেন আইডি লিখুন",
+                
+                // Withdraw
+                "withdraw_funds": "ফান্ড উত্তোলন",
+                "withdraw_desc": "bKash বা Nagad-এ আপনার আয় উত্তোলন করুন",
+                "account_number": "অ্যাকাউন্ট নম্বর",
+                "withdrawal_rules": "উত্তোলনের নিয়ম:",
+                "withdraw_rule1": "ন্যূনতম ৫টি সফল রেফারেল প্রয়োজন (যদি ডিপোজিট না থাকে)",
+                "withdraw_rule2": "আপনার ডিপোজিট থাকলে কোন রেফারেল প্রয়োজন নেই",
+                "withdraw_rule3": "ন্যূনতম উত্তোলন: ৳১০০০",
+                "withdraw_rule4": "সর্বোচ্চ উত্তোলন: ৳৫০০০০",
+                "withdraw_rule5": "বিজ্ঞাপন থেকে উপার্জিত টাকা উত্তোলন করা যাবে না",
+                "withdraw_rule6": "শুধুমাত্র ডিপোজিট করা টাকা এবং প্যাকেজ আয় উত্তোলন করা যাবে",
+                "withdraw_rule7": "২৪ ঘন্টার মধ্যে উত্তোলন প্রক্রিয়াকরণ",
+                "submit_withdrawal": "উত্তোলন রিকোয়েস্ট সাবমিট করুন",
+                "min_max_amount": "ন্যূনতম: ৳১০০০, সর্বোচ্চ: ৳৫০০০০",
+                "enter_account_number": "আপনার bKash/Nagad নম্বর লিখুন",
+                
+                // Packages
+                "investment_packages": "ইনভেস্টমেন্ট প্যাকেজ",
+                "packages_desc": "আপনার ব্যালেন্স (বিজ্ঞাপন ব্যালেন্স + মেইন ব্যালেন্স) ব্যবহার করে প্যাকেজ কিনুন দৈনিক আয় করতে। প্যাকেজ আয় পেতে দৈনিক প্যাকেজ বিজ্ঞাপন দেখুন।",
+                "daily_income": "দৈনিক আয়:",
+                "duration": "সময়সীমা:",
+                "total_income": "মোট আয়:",
+                "profit": "লাভ:",
+                "purchase_now": "এখনই কিনুন",
+                "insufficient_balance": "অপর্যাপ্ত ব্যালেন্স",
+                
+                // Support
+                "telegram_support": "২৪/৭ টেলিগ্রাম সাপোর্ট",
+                "telegram_support_desc": "তাৎক্ষণিক সাপোর্ট এবং অ্যাডমিনের সাথে সরাসরি যোগাযোগের জন্য আমাদের টেলিগ্রাম গ্রুপে যোগ দিন",
+                "join_telegram_group": "টেলিগ্রাম গ্রুপে যোগ দিন",
+                "telegram_note": "আমাদের সাপোর্ট টিম এবং অ্যাডমিন থেকে তাৎক্ষণিক প্রতিক্রিয়া পান",
+                "contact_admin": "সরাসরি অ্যাডমিনের সাথে যোগাযোগ করুন",
+                "admin_contact_desc": "জরুরী সমস্যা বা অ্যাডমিনের সাথে সরাসরি যোগাযোগের জন্য উপরের টেলিগ্রাম গ্রুপ ব্যবহার করুন।",
+                "quick_response": "আমরা দ্রুত প্রতিক্রিয়ার গ্যারান্টি দেই!",
+                
+                // Profile
+                "profile_settings": "প্রোফাইল সেটিংস",
+                "phone_number": "ফোন নম্বর",
+                "update_profile": "প্রোফাইল আপডেট করুন"
+            }
+        };
+
+        // Check for referral code in URL on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refCode = urlParams.get('ref');
+            if (refCode) {
+                referralCode = refCode;
+                localStorage.setItem('referralCode', refCode);
+                document.getElementById('referralMessage').style.display = 'block';
+                showToast('Referral link detected! You will get ৳30 bonus after registration.', 'success');
+            }
+            
+            // Don't initialize packages here - wait for user data to load
+            setupAdTypeTabs();
+        });
+
+        // Setup ad type tabs
+        function setupAdTypeTabs() {
+            const adTypeTabs = document.querySelectorAll('.ad-type-tab');
+            
+            adTypeTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const adType = this.getAttribute('data-ad-type');
+                    
+                    // Remove active class from all tabs
+                    adTypeTabs.forEach(t => t.classList.remove('active'));
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all ad type contents
+                    document.querySelectorAll('.ad-type-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show selected ad type content
+                    document.getElementById(`${adType}-content`).classList.add('active');
+                    
+                    currentAdType = adType;
+                });
+            });
+        }
+
+        // Authentication state observer
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                showDashboard();
+                loadUserData();
+                
+                // Check if user is admin
+                checkAdminStatus(user.email);
+            } else {
+                showAuth();
+            }
+        });
+
+        // Check if user is admin
+        function checkAdminStatus(email) {
+            if (adminEmails.includes(email)) {
+                document.getElementById('adminPanel').style.display = 'block';
+            }
+        }
+
+        // Show authentication screen
+        function showAuth() {
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        // Toggle between login and register
+        document.getElementById('toggleLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            const authForm = document.getElementById('authForm');
+            const authButton = document.getElementById('authButton');
+            const authToggle = document.getElementById('authToggle');
+            const nameInput = document.getElementById('name');
+            const nameLabel = document.getElementById('nameLabel');
+            const phoneInput = document.getElementById('phone');
+            const phoneLabel = document.getElementById('phoneLabel');
+            const genderInput = document.getElementById('gender');
+            const genderLabel = document.getElementById('genderLabel');
+            const referralGroup = document.getElementById('referralGroup');
+            
+            if (authButton.textContent === translations[currentLanguage].signin_button) {
+                // Switch to register
+                authButton.textContent = translations[currentLanguage].signup_link;
+                authToggle.innerHTML = translations[currentLanguage].no_account + ' <a href="#" id="toggleLink">' + translations[currentLanguage].signin_button + '</a>';
+                nameInput.style.display = 'block';
+                nameLabel.style.display = 'block';
+                phoneInput.style.display = 'block';
+                phoneLabel.style.display = 'block';
+                genderInput.style.display = 'block';
+                genderLabel.style.display = 'block';
+                referralGroup.style.display = 'block';
+            } else {
+                // Switch to login
+                authButton.textContent = translations[currentLanguage].signin_button;
+                authToggle.innerHTML = translations[currentLanguage].no_account + ' <a href="#" id="toggleLink">' + translations[currentLanguage].signup_link + '</a>';
+                nameInput.style.display = 'none';
+                nameLabel.style.display = 'none';
+                phoneInput.style.display = 'none';
+                phoneLabel.style.display = 'none';
+                genderInput.style.display = 'none';
+                genderLabel.style.display = 'none';
+                referralGroup.style.display = 'none';
+            }
+            
+            // Re-attach event listener to the new toggle link
+            document.getElementById('toggleLink').addEventListener('click', arguments.callee);
+        });
+
+        // Handle authentication form submission
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const gender = document.getElementById('gender').value;
+            const referralCodeInput = document.getElementById('referralCode').value;
+            
+            const authButton = document.getElementById('authButton');
+            
+            if (authButton.textContent === translations[currentLanguage].signin_button) {
+                // Login
+                auth.signInWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        showToast('Login successful!', 'success');
+                    })
+                    .catch((error) => {
+                        showToast('Login failed: ' + error.message, 'error');
+                    });
+            } else {
+                // Register
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        const user = userCredential.user;
+                        let referralBonus = 0;
+                        
+                        // Use URL referral code or form input
+                        const finalReferralCode = referralCode || referralCodeInput;
+                        
+                        // Check if user came from referral link
+                        if (finalReferralCode) {
+                            referralBonus = 30;
+                            // Find the referrer and credit them
+                            return db.collection('users').where('referralCode', '==', finalReferralCode).get()
+                                .then((querySnapshot) => {
+                                    if (!querySnapshot.empty) {
+                                        const referrerDoc = querySnapshot.docs[0];
+                                        const referrerData = referrerDoc.data();
+                                        
+                                        // Credit referrer
+                                        return db.collection('users').doc(referrerDoc.id).update({
+                                            referralIncome: firebase.firestore.FieldValue.increment(30),
+                                            totalIncome: firebase.firestore.FieldValue.increment(30),
+                                            successfulReferrals: firebase.firestore.FieldValue.increment(1),
+                                            totalReferrals: firebase.firestore.FieldValue.increment(1)
+                                        });
+                                    }
+                                })
+                                .then(() => {
+                                    // Create user document with referral bonus
+                                    return createUserDocument(user, name, email, phone, gender, 30 + referralBonus, finalReferralCode);
+                                });
+                        } else {
+                            // Create user document without referral bonus
+                            return createUserDocument(user, name, email, phone, gender, 30, null);
+                        }
+                    })
+                    .then(() => {
+                        showToast('Registration successful! ৳30 bonus added to your account.', 'success');
+                        localStorage.removeItem('referralCode'); // Clear stored referral code
+                    })
+                    .catch((error) => {
+                        showToast('Registration failed: ' + error.message, 'error');
+                    });
+            }
+        });
+
+        // Create user document in Firestore
+        function createUserDocument(user, name, email, phone, gender, bonusAmount, referredBy) {
+            userReferralCode = generateReferralCode();
+            
+            const userData = {
+                name: name,
+                email: email,
+                phone: phone,
+                gender: gender,
+                adBalance: bonusAmount,
+                mainBalance: 0,
+                totalIncome: bonusAmount,
+                referralIncome: 0,
+                successfulReferrals: 0,
+                totalReferrals: 0,
+                dailyBonus: {
+                    lastClaimed: null,
+                    daysClaimed: 0,
+                    totalDays: 7
+                },
+                registeredAt: firebase.firestore.FieldValue.serverTimestamp(),
+                referralCode: userReferralCode,
+                todayRegularAds: 0,
+                todayPackageAds: 0,
+                totalAdEarnings: 0,
+                activePackages: [],
+                hasDeposited: false,
+                youtubeVerified: false,
+                lastAdReset: new Date().toDateString()
+            };
+
+            if (referredBy) {
+                userData.referredBy = referredBy;
+            }
+
+            return db.collection('users').doc(user.uid).set(userData);
+        }
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to selected tab
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            
+            // Reset ad display when switching to ads tab
+            if (tabId === 'ads-tab') {
+                resetAdDisplay();
+                checkPackageAdSession();
+            }
+            
+            // Load deposit history when switching to deposit tab
+            if (tabId === 'deposit-tab') {
+                loadDepositHistory();
+            }
+            
+            // Initialize packages when switching to packages tab
+            if (tabId === 'packages-tab') {
+                initializePackages();
+            }
+        }
+
+        // Add event listeners to tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchTab(this.getAttribute('data-tab'));
+            });
+        });
+
+        // Copy to clipboard function
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            let textToCopy = '';
+            
+            if (elementId === 'userId') {
+                textToCopy = element.textContent;
+            } else {
+                textToCopy = element.value;
+            }
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toastContainer.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Generate random referral code
+        function generateReferralCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = 'STI';
+            for (let i = 0; i < 9; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // Load user data from Firestore
+        function loadUserData() {
+            if (!currentUser) return;
+            
+            db.collection('users').doc(currentUser.uid).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        
+                        // Update UI with user data
+                        document.getElementById('userId').textContent = userData.referralCode;
+                        document.getElementById('userGreeting').textContent = `${translations[currentLanguage].welcome_user.split(',')[0]}, ${userData.name || 'User'}!`;
+                        document.getElementById('referralLink').value = `${window.location.origin}${window.location.pathname}?ref=${userData.referralCode}`;
+                        
+                        // Update profile tab
+                        document.getElementById('profileName').value = userData.name || '';
+                        document.getElementById('profileEmail').value = userData.email || '';
+                        document.getElementById('profileGender').value = userData.gender || '';
+                        document.getElementById('profilePhone').value = userData.phone || '';
+                        
+                        // Update balance and stats
+                        adBalance = userData.adBalance || 0;
+                        mainBalance = userData.mainBalance || 0;
+                        const totalBalance = adBalance + mainBalance;
+                        
+                        document.getElementById('totalBalance').textContent = `৳${totalBalance.toFixed(2)}`;
+                        document.getElementById('totalIncome').textContent = `৳${userData.totalIncome || 0}`;
+                        document.getElementById('referralIncome').textContent = `৳${userData.referralIncome || 0}`;
+                        
+                        // Update ad stats
+                        todayRegularAds = userData.todayRegularAds || 0;
+                        todayPackageAds = userData.todayPackageAds || 0;
+                        document.getElementById('todayRegularAds').textContent = `${todayRegularAds}/10`;
+                        document.getElementById('todayPackageAds').textContent = `${todayPackageAds}/3`;
+                        document.getElementById('adEarnings').textContent = `৳${userData.totalAdEarnings || 0}`;
+                        document.getElementById('availableAdBalance').textContent = `৳${adBalance.toFixed(2)}`;
+                        
+                        // Update active packages count
+                        const activePackages = userData.activePackages ? userData.activePackages.length : 0;
+                        document.getElementById('activePackagesCount').textContent = activePackages;
+                        
+                        // Update daily bonus
+                        const bonusDays = userData.dailyBonus ? userData.dailyBonus.daysClaimed : 0;
+                        document.getElementById('bonusDays').textContent = bonusDays;
+                        
+                        // Check if bonus can be claimed today
+                        const lastClaimed = userData.dailyBonus ? userData.dailyBonus.lastClaimed : null;
+                        const today = new Date().toDateString();
+                        const canClaimBonus = !lastClaimed || lastClaimed.toDate().toDateString() !== today;
+                        
+                        if (bonusDays >= 7 || !canClaimBonus) {
+                            document.getElementById('claimBonusBtn').disabled = true;
+                            document.getElementById('claimBonusBtn').textContent = bonusDays >= 7 ? 
+                                translations[currentLanguage].bonus_completed : 
+                                translations[currentLanguage].bonus_claimed;
+                        } else {
+                            document.getElementById('claimBonusBtn').disabled = false;
+                            document.getElementById('claimBonusBtn').textContent = translations[currentLanguage].claim_bonus;
+                        }
+
+                        // Update referral stats
+                        const successfulReferrals = userData.successfulReferrals || 0;
+                        const totalReferrals = userData.totalReferrals || 0;
+                        document.getElementById('totalReferrals').textContent = totalReferrals;
+                        document.getElementById('successfulReferrals').textContent = successfulReferrals;
+                        document.getElementById('referralIncomeTab').textContent = `৳${userData.referralIncome || 0}`;
+                        
+                        // Check withdrawal eligibility
+                        const canWithdraw = userData.hasDeposited || successfulReferrals >= 5;
+                        document.getElementById('withdrawalEligibility').textContent = canWithdraw ? 'Yes' : 'No';
+                        document.getElementById('withdrawalEligibility').style.color = canWithdraw ? 'var(--secondary)' : 'var(--danger)';
+
+                        // Check YouTube verification status
+                        if (userData.youtubeVerified) {
+                            document.getElementById('youtubeVerificationCard').innerHTML = `
+                                <h3>${translations[currentLanguage].youtube_verification}</h3>
+                                <p style="color: var(--secondary);">
+                                    <i class="fas fa-check-circle"></i> 
+                                    ${translations[currentLanguage].youtube_verification_desc}
+                                </p>
+                                <p>৳30 bonus has been credited to your account!</p>
+                            `;
+                        }
+
+                        // Check for package ad session eligibility
+                        checkPackageAdSession();
+
+                        // Check if daily reset is needed
+                        checkDailyReset(userData);
+                        
+                        // Initialize packages with updated balance data
+                        initializePackages();
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error loading user data:', error);
+                });
+        }
+
+        // Check if daily reset is needed
+        function checkDailyReset(userData) {
+            const today = new Date().toDateString();
+            const lastReset = userData.lastAdReset;
+            
+            if (lastReset !== today) {
+                // Reset daily counters
+                db.collection('users').doc(currentUser.uid).update({
+                    todayRegularAds: 0,
+                    todayPackageAds: 0,
+                    lastAdReset: today
+                }).then(() => {
+                    todayRegularAds = 0;
+                    todayPackageAds = 0;
+                    document.getElementById('todayRegularAds').textContent = '0/10';
+                    document.getElementById('todayPackageAds').textContent = '0/3';
+                    showToast('Daily ad counters have been reset!', 'success');
+                });
+            }
+        }
+
+        // Check if user is eligible for package ad session
+        function checkPackageAdSession() {
+            if (!currentUser) return;
+            
+            db.collection('users').doc(currentUser.uid).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        const hasActivePackages = userData.activePackages && userData.activePackages.length > 0;
+                        
+                        if (hasActivePackages) {
+                            document.getElementById('packageAdCount').textContent = todayPackageAds;
+                        }
+                    }
+                });
+        }
+
+        // Reset ad display
+        function resetAdDisplay() {
+            // Reset regular ad display
+            document.getElementById('regularAdDisplay').style.display = 'flex';
+            document.getElementById('regularAdContainer').style.display = 'none';
+            document.getElementById('regularAdTimer').style.display = 'none';
+            document.getElementById('regularProgressBarContainer').style.display = 'none';
+            document.getElementById('startRegularAdBtn').disabled = false;
+            document.getElementById('startRegularAdBtn').textContent = translations[currentLanguage].start_regular_ad;
+            document.getElementById('regularAdLoading').style.display = 'block';
+            document.getElementById('regularAdSuccess').style.display = 'none';
+            
+            // Reset package ad display
+            document.getElementById('packageAdDisplay').style.display = 'flex';
+            document.getElementById('packageAdContainer').style.display = 'none';
+            document.getElementById('packageAdTimer').style.display = 'none';
+            document.getElementById('packageProgressBarContainer').style.display = 'none';
+            document.getElementById('startPackageAdBtn').disabled = false;
+            document.getElementById('startPackageAdBtn').textContent = translations[currentLanguage].start_package_ad;
+            document.getElementById('packageAdLoading').style.display = 'block';
+            document.getElementById('packageAdSuccess').style.display = 'none';
+            
+            isAdPlaying = false;
+            
+            if (regularAdTimer) {
+                clearInterval(regularAdTimer);
+                regularAdTimer = null;
+            }
+            
+            if (packageAdTimer) {
+                clearInterval(packageAdTimer);
+                packageAdTimer = null;
+            }
+        }
+
+        // Start watching regular ad
+        document.getElementById('startRegularAdBtn').addEventListener('click', function() {
+            if (isAdPlaying) {
+                showToast('An ad is already playing. Please wait for it to finish.', 'error');
+                return;
+            }
+            
+            // Check if user has reached daily ad limits
+            if (todayRegularAds >= 10) {
+                showToast('Daily regular ad limit reached (10 ads per day)', 'error');
+                return;
+            }
+            
+            startAdViewing('regular');
+        });
+
+        // Start package ad
+        document.getElementById('startPackageAdBtn').addEventListener('click', function() {
+            if (isAdPlaying) {
+                showToast('An ad is already playing. Please wait for it to finish.', 'error');
+                return;
+            }
+            
+            if (todayPackageAds >= 3) {
+                showToast('Package ad limit reached (3 ads per day)', 'error');
+                return;
+            }
+            
+            // Check if user has active packages
+            if (!currentUser) return;
+            
+            db.collection('users').doc(currentUser.uid).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        const hasActivePackages = userData.activePackages && userData.activePackages.length > 0;
+                        
+                        if (!hasActivePackages) {
+                            showToast('You need to have active packages to watch package ads', 'error');
+                            return;
+                        }
+                        
+                        startAdViewing('package');
+                    }
+                });
+        });
+
+        // Start ad viewing
+        function startAdViewing(adType) {
+            const isRegularAd = adType === 'regular';
+            const btn = isRegularAd ? document.getElementById('startRegularAdBtn') : document.getElementById('startPackageAdBtn');
+            const adDisplay = isRegularAd ? document.getElementById('regularAdDisplay') : document.getElementById('packageAdDisplay');
+            const adContainer = isRegularAd ? document.getElementById('regularAdContainer') : document.getElementById('packageAdContainer');
+            const adLoading = isRegularAd ? document.getElementById('regularAdLoading') : document.getElementById('packageAdLoading');
+            const adSuccess = isRegularAd ? document.getElementById('regularAdSuccess') : document.getElementById('packageAdSuccess');
+            const adTimer = isRegularAd ? document.getElementById('regularAdTimer') : document.getElementById('packageAdTimer');
+            const progressBarContainer = isRegularAd ? document.getElementById('regularProgressBarContainer') : document.getElementById('packageProgressBarContainer');
+            const progressBar = isRegularAd ? document.getElementById('regularAdProgress') : document.getElementById('packageAdProgress');
+            
+            btn.disabled = true;
+            isAdPlaying = true;
+            btn.innerHTML = '<span class="spinner"></span> ' + translations[currentLanguage].loading_ad;
+            
+            // Hide demo ad and show real ad container
+            adDisplay.style.display = 'none';
+            adContainer.style.display = 'flex';
+            
+            // Simulate ad loading
+            setTimeout(() => {
+                btn.textContent = translations[currentLanguage].watching_ad;
+                
+                // Show timer and progress bar
+                adTimer.style.display = 'block';
+                progressBarContainer.style.display = 'block';
+                
+                startAdTimer(adType, adTimer, progressBar);
+                
+                // Try to load real ad
+                try {
+                    if (typeof show_9898916 !== 'undefined') {
+                        // Real ad SDK is available
+                        show_9898916();
+                        console.log('Real ad loaded successfully');
+                    } else {
+                        // Fallback to simulated ad
+                        console.log('Using simulated ad (SDK not available)');
+                        adLoading.innerHTML = `
+                            <div style="animation: pulse 2s infinite;">
+                                <i class="fas fa-ad" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                <p>${translations[currentLanguage].simulated_ad}</p>
+                                <p><small>${translations[currentLanguage].please_wait_ad}</small></p>
+                                <div style="margin-top: 20px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                                    <small>${translations[currentLanguage].demo_ad}</small>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error loading ad:', error);
+                    // Fallback to simulated ad
+                    adLoading.innerHTML = `
+                        <div style="animation: pulse 2s infinite;">
+                            <i class="fas fa-ad" style="font-size: 48px; margin-bottom: 15px;"></i>
+                            <p>${translations[currentLanguage].simulated_ad}</p>
+                            <p><small>${translations[currentLanguage].please_wait_ad}</small></p>
+                            <div style="margin-top: 20px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                                <small>${translations[currentLanguage].demo_ad}</small>
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 2000);
+        }
+
+        // Start ad timer
+        function startAdTimer(adType, timerElement, progressElement) {
+            let timeLeft = 30;
+            let progress = 0;
+            updateAdTimer(timerElement, progressElement, timeLeft, progress);
+            
+            const timer = setInterval(() => {
+                timeLeft--;
+                progress = ((30 - timeLeft) / 30) * 100;
+                updateAdTimer(timerElement, progressElement, timeLeft, progress);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    completeAdView(adType);
+                }
+            }, 1000);
+            
+            if (adType === 'regular') {
+                regularAdTimer = timer;
+            } else {
+                packageAdTimer = timer;
+            }
+        }
+
+        // Update ad timer display
+        function updateAdTimer(timerElement, progressElement, timeLeft, progress) {
+            timerElement.textContent = `${timeLeft}s`;
+            progressElement.style.width = `${progress}%`;
+        }
+
+        // Complete ad view and credit earnings
+        function completeAdView(adType) {
+            const isRegularAd = adType === 'regular';
+            const btn = isRegularAd ? document.getElementById('startRegularAdBtn') : document.getElementById('startPackageAdBtn');
+            const adLoading = isRegularAd ? document.getElementById('regularAdLoading') : document.getElementById('packageAdLoading');
+            const adSuccess = isRegularAd ? document.getElementById('regularAdSuccess') : document.getElementById('packageAdSuccess');
+            const adTimer = isRegularAd ? document.getElementById('regularAdTimer') : document.getElementById('packageAdTimer');
+            const progressBarContainer = isRegularAd ? document.getElementById('regularProgressBarContainer') : document.getElementById('packageProgressBarContainer');
+            
+            btn.disabled = false;
+            btn.textContent = isRegularAd ? translations[currentLanguage].start_regular_ad : translations[currentLanguage].start_package_ad;
+            isAdPlaying = false;
+            
+            // Show success message
+            adLoading.style.display = 'none';
+            adSuccess.style.display = 'block';
+            
+            // Hide timer and progress bar
+            adTimer.style.display = 'none';
+            progressBarContainer.style.display = 'none';
+            
+            // Credit earnings to user account
+            if (currentUser) {
+                let earnings = 0;
+                let updateData = {};
+                
+                if (isRegularAd) {
+                    todayRegularAds++;
+                    earnings = 5;
+                    updateData = {
+                        todayRegularAds: todayRegularAds,
+                        adBalance: firebase.firestore.FieldValue.increment(earnings),
+                        totalIncome: firebase.firestore.FieldValue.increment(earnings),
+                        totalAdEarnings: firebase.firestore.FieldValue.increment(earnings)
+                    };
+                } else {
+                    todayPackageAds++;
+                    
+                    // Calculate package earnings based on active packages
+                    db.collection('users').doc(currentUser.uid).get()
+                        .then((doc) => {
+                            if (doc.exists) {
+                                const userData = doc.data();
+                                const activePackages = userData.activePackages || [];
+                                let totalPackageEarnings = 0;
+                                
+                                activePackages.forEach(pkg => {
+                                    totalPackageEarnings += pkg.dailyIncome || 0;
+                                });
+                                
+                                earnings = totalPackageEarnings;
+                                
+                                updateData = {
+                                    todayPackageAds: todayPackageAds,
+                                    mainBalance: firebase.firestore.FieldValue.increment(earnings),
+                                    totalIncome: firebase.firestore.FieldValue.increment(earnings)
+                                };
+                                
+                                return db.collection('users').doc(currentUser.uid).update(updateData);
+                            }
+                        })
+                        .then(() => {
+                            const message = isRegularAd ? 
+                                `Regular ad completed! ৳${earnings} added to your ad balance.` :
+                                `Package ad completed! ৳${earnings} added to your main balance from packages.`;
+                            
+                            showToast(message, 'success');
+                            loadUserData();
+                            
+                            // Record ad view in Firestore
+                            return db.collection('adViews').add({
+                                userId: currentUser.uid,
+                                amount: earnings,
+                                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                                date: new Date().toDateString(),
+                                type: adType
+                            });
+                        })
+                        .then(() => {
+                            // Auto reset after 3 seconds
+                            setTimeout(() => {
+                                resetAdDisplay();
+                            }, 3000);
+                        })
+                        .catch((error) => {
+                            showToast('Error crediting earnings: ' + error.message, 'error');
+                            resetAdDisplay();
+                        });
+                    
+                    return;
+                }
+                
+                // For regular ads
+                db.collection('users').doc(currentUser.uid).update(updateData)
+                    .then(() => {
+                        const message = `Regular ad completed! ৳${earnings} added to your ad balance.`;
+                        
+                        showToast(message, 'success');
+                        loadUserData();
+                        
+                        // Record ad view in Firestore
+                        return db.collection('adViews').add({
+                            userId: currentUser.uid,
+                            amount: earnings,
+                            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                            date: new Date().toDateString(),
+                            type: adType
+                        });
+                    })
+                    .then(() => {
+                        // Auto reset after 3 seconds
+                        setTimeout(() => {
+                            resetAdDisplay();
+                        }, 3000);
+                    })
+                    .catch((error) => {
+                        showToast('Error crediting earnings: ' + error.message, 'error');
+                        resetAdDisplay();
+                    });
+            }
+        }
+
+        // Verify YouTube subscription
+        function verifyYouTubeSubscription() {
+            if (!currentUser) return;
+            
+            const youtubeUsername = document.getElementById('youtubeUsername').value;
+            
+            if (!youtubeUsername) {
+                showToast('Please enter your YouTube username', 'error');
+                return;
+            }
+            
+            // In a real implementation, you would verify with YouTube API
+            // For demo purposes, we'll simulate verification
+            db.collection('users').doc(currentUser.uid).update({
+                youtubeVerified: true,
+                adBalance: firebase.firestore.FieldValue.increment(30),
+                totalIncome: firebase.firestore.FieldValue.increment(30)
+            })
+            .then(() => {
+                showToast('YouTube subscription verified! ৳30 bonus added to your account.', 'success');
+                loadUserData();
+                
+                // Record bonus transaction
+                return db.collection('transactions').add({
+                    userId: currentUser.uid,
+                    type: 'youtube_bonus',
+                    amount: 30,
+                    description: 'YouTube Subscription Bonus',
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'completed'
+                });
+            })
+            .catch((error) => {
+                showToast('Error verifying subscription: ' + error.message, 'error');
+            });
+        }
+
+        // Add funds to user (Admin function)
+        function addFundsToUser(balanceType) {
+            const userId = document.getElementById('adminUserId').value;
+            const amount = parseFloat(document.getElementById('adminAmount').value);
+            
+            if (!userId) {
+                showToast('Please enter user ID', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            const updateData = {};
+            updateData[balanceType] = firebase.firestore.FieldValue.increment(amount);
+            updateData.totalIncome = firebase.firestore.FieldValue.increment(amount);
+            
+            db.collection('users').doc(userId).update(updateData)
+                .then(() => {
+                    showToast(`৳${amount} added to user's ${balanceType}`, 'success');
+                    document.getElementById('adminUserId').value = '';
+                    document.getElementById('adminAmount').value = '';
+                    
+                    // Record admin transaction
+                    return db.collection('adminTransactions').add({
+                        adminId: currentUser.uid,
+                        userId: userId,
+                        amount: amount,
+                        balanceType: balanceType,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                })
+                .catch((error) => {
+                    showToast('Error adding funds: ' + error.message, 'error');
+                });
+        }
+
+        // Language toggle functionality
+        document.getElementById('languageToggle').addEventListener('click', function() {
+            currentLanguage = currentLanguage === 'en' ? 'bn' : 'en';
+            updateLanguage();
+        });
+
+        // Update language across the app
+        function updateLanguage() {
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[currentLanguage][key]) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'SELECT') {
+                        // For form elements, update placeholder or value
+                        if (element.getAttribute('placeholder')) {
+                            element.setAttribute('placeholder', translations[currentLanguage][key]);
+                        } else if (element.tagName === 'SELECT') {
+                            // For select options, we need to update the options text
+                            const option = element.querySelector(`option[value="${element.value}"]`);
+                            if (option && option.getAttribute('data-i18n')) {
+                                option.textContent = translations[currentLanguage][option.getAttribute('data-i18n')];
+                            }
+                        }
+                    } else {
+                        // For other elements, update text content
+                        element.textContent = translations[currentLanguage][key];
+                    }
+                }
+            });
+
+            // Update placeholders with data-i18n-placeholder
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[currentLanguage][key]) {
+                    element.setAttribute('placeholder', translations[currentLanguage][key]);
+                }
+            });
+
+            // Update language toggle button text
+            document.querySelector('#languageToggle span').textContent = translations[currentLanguage].language;
+            
+            // Update auth form button text based on current state
+            const authButton = document.getElementById('authButton');
+            if (authButton.textContent === 'Sign In' || authButton.textContent === 'সাইন ইন') {
+                authButton.textContent = translations[currentLanguage].signin_button;
+            } else {
+                authButton.textContent = translations[currentLanguage].signup_link;
+            }
+            
+            // Update auth toggle text
+            const authToggle = document.getElementById('authToggle');
+            const toggleLink = document.getElementById('toggleLink');
+            if (authToggle.textContent.includes('Don\'t have an account?') || authToggle.textContent.includes('অ্যাকাউন্ট নেই?')) {
+                authToggle.innerHTML = translations[currentLanguage].no_account + ' <a href="#" id="toggleLink">' + translations[currentLanguage].signin_button + '</a>';
+            } else {
+                authToggle.innerHTML = translations[currentLanguage].no_account + ' <a href="#" id="toggleLink">' + translations[currentLanguage].signup_link + '</a>';
+            }
+            
+            // Re-attach event listener to the new toggle link
+            document.getElementById('toggleLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                const authForm = document.getElementById('authForm');
+                const authButton = document.getElementById('authButton');
+                const authToggle = document.getElementById('authToggle');
+                const nameInput = document.getElementById('name');
+                const nameLabel = document.getElementById('nameLabel');
+                const phoneInput = document.getElementById('phone');
+                const phoneLabel = document.getElementById('phoneLabel');
+                const genderInput = document.getElementById('gender');
+                const genderLabel = document.getElementById('genderLabel');
+                const referralGroup = document.getElementById('referralGroup');
+                
+                if (authButton.textContent === translations[currentLanguage].signin_button) {
+                    // Switch to register
+                    authButton.textContent = translations[currentLanguage].signup_link;
+                    authToggle.innerHTML = translations[currentLanguage].no_account + ' <a href="#" id="toggleLink">' + translations[currentLanguage].signin_button + '</a>';
+                    nameInput.style.display = 'block';
+                    nameLabel.style.display = 'block';
+                    phoneInput.style.display = 'block';
+                    phoneLabel.style.display = 'block';
+                    genderInput.style.display = 'block';
+                    genderLabel.style.display = 'block';
+                    referralGroup.style.display = 'block';
+                } else {
+                    // Switch to login
+                    authButton.textContent = translations[currentLanguage].signin_button;
+                    authToggle.innerHTML = translations[currentLanguage].no_account + ' <a href="#" id="toggleLink">' + translations[currentLanguage].signup_link + '</a>';
+                    nameInput.style.display = 'none';
+                    nameLabel.style.display = 'none';
+                    phoneInput.style.display = 'none';
+                    phoneLabel.style.display = 'none';
+                    genderInput.style.display = 'none';
+                    genderLabel.style.display = 'none';
+                    referralGroup.style.display = 'none';
+                }
+                
+                // Re-attach event listener to the new toggle link
+                document.getElementById('toggleLink').addEventListener('click', arguments.callee);
+            });
+            
+            // Reload user data to update language-specific content
+            if (currentUser) {
+                loadUserData();
+            }
+        }
+
+        // Claim daily bonus
+        document.getElementById('claimBonusBtn').addEventListener('click', function() {
+            if (!currentUser) return;
+            
+            const btn = this;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Processing...';
+            
+            db.collection('users').doc(currentUser.uid).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        const today = new Date().toDateString();
+                        const lastClaimed = userData.dailyBonus ? userData.dailyBonus.lastClaimed : null;
+                        const daysClaimed = userData.dailyBonus ? userData.dailyBonus.daysClaimed : 0;
+                        
+                        // Check if bonus can be claimed today
+                        if (lastClaimed && lastClaimed.toDate().toDateString() === today) {
+                            showToast('Bonus already claimed today!', 'error');
+                            btn.disabled = true;
+                            btn.textContent = translations[currentLanguage].bonus_claimed;
+                            return;
+                        }
+                        
+                        if (daysClaimed >= 7) {
+                            showToast('Bonus completed for this cycle!', 'error');
+                            btn.disabled = true;
+                            btn.textContent = translations[currentLanguage].bonus_completed;
+                            return;
+                        }
+                        
+                        // Credit bonus
+                        const newDaysClaimed = daysClaimed + 1;
+                        return db.collection('users').doc(currentUser.uid).update({
+                            adBalance: firebase.firestore.FieldValue.increment(5),
+                            totalIncome: firebase.firestore.FieldValue.increment(5),
+                            'dailyBonus.lastClaimed': firebase.firestore.FieldValue.serverTimestamp(),
+                            'dailyBonus.daysClaimed': newDaysClaimed
+                        });
+                    }
+                })
+                .then(() => {
+                    showToast('Daily bonus claimed! ৳5 added to your balance.', 'success');
+                    loadUserData();
+                    
+                    // Record bonus transaction
+                    return db.collection('transactions').add({
+                        userId: currentUser.uid,
+                        type: 'bonus',
+                        amount: 5,
+                        description: 'Daily Bonus',
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        status: 'completed'
+                    });
+                })
+                .catch((error) => {
+                    showToast('Error claiming bonus: ' + error.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = translations[currentLanguage].claim_bonus;
+                });
+        });
+
+        // Submit deposit request
+        function submitDeposit() {
+            if (!currentUser) return;
+            
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const transactionId = document.getElementById('transactionId').value;
+            const depositNote = document.getElementById('depositNote').value;
+            
+            if (!amount || amount < 100) {
+                showToast('Minimum deposit amount is ৳100', 'error');
+                return;
+            }
+            
+            if (!transactionId) {
+                showToast('Please enter transaction ID', 'error');
+                return;
+            }
+            
+            // Submit deposit request
+            db.collection('depositRequests').add({
+                userId: currentUser.uid,
+                amount: amount,
+                paymentMethod: paymentMethod,
+                transactionId: transactionId,
+                depositNote: depositNote,
+                status: 'pending',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            })
+            .then(() => {
+                showToast('Deposit request submitted! It will be processed within 24 hours.', 'success');
+                document.getElementById('depositAmount').value = '';
+                document.getElementById('transactionId').value = '';
+                document.getElementById('depositNote').value = '';
+                
+                // Switch to dashboard
+                switchTab('dashboard-tab');
+            })
+            .catch((error) => {
+                showToast('Error submitting deposit: ' + error.message, 'error');
+            });
+        }
+
+        // Load deposit history
+        function loadDepositHistory() {
+            if (!currentUser) return;
+            
+            db.collection('depositRequests')
+                .where('userId', '==', currentUser.uid)
+                .orderBy('timestamp', 'desc')
+                .limit(10)
+                .get()
+                .then((querySnapshot) => {
+                    const depositHistory = document.getElementById('depositHistory');
+                    depositHistory.innerHTML = '';
+                    
+                    if (querySnapshot.empty) {
+                        depositHistory.innerHTML = '<div class="transaction-item"><div>No deposit history found</div></div>';
+                        return;
+                    }
+                    
+                    querySnapshot.forEach((doc) => {
+                        const deposit = doc.data();
+                        const transactionItem = document.createElement('div');
+                        transactionItem.className = 'transaction-item';
+                        
+                        const statusColor = deposit.status === 'approved' ? 'var(--secondary)' : 
+                                          deposit.status === 'rejected' ? 'var(--danger)' : 'var(--primary)';
+                        
+                        transactionItem.innerHTML = `
+                            <div>
+                                <div>Deposit - ${deposit.paymentMethod}</div>
+                                <div style="font-size: 12px; color: rgba(255,255,255,0.7);">
+                                    ${deposit.timestamp ? deposit.timestamp.toDate().toLocaleDateString() : 'N/A'}
+                                </div>
+                                ${deposit.transactionId ? `<div style="font-size: 12px; color: rgba(255,255,255,0.7);">Transaction ID: ${deposit.transactionId}</div>` : ''}
+                            </div>
+                            <div>
+                                <div class="transaction-amount positive">+৳${deposit.amount}</div>
+                                <div style="font-size: 12px; color: ${statusColor};">${deposit.status}</div>
+                            </div>
+                        `;
+                        
+                        depositHistory.appendChild(transactionItem);
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error loading deposit history:', error);
+                });
+        }
+
+        // Submit withdrawal request
+        function submitWithdrawal() {
+            if (!currentUser) return;
+            
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const paymentMethod = document.getElementById('withdrawMethod').value;
+            const accountNumber = document.getElementById('accountNumber').value;
+            
+            if (!amount || amount < 1000 || amount > 50000) {
+                showToast('Withdrawal amount must be between ৳1000 and ৳50000', 'error');
+                return;
+            }
+            
+            if (!accountNumber) {
+                showToast('Please enter your account number', 'error');
+                return;
+            }
+            
+            // Check if user has sufficient main balance (not ad balance)
+            if (mainBalance < amount) {
+                showToast('Insufficient withdrawable balance', 'error');
+                return;
+            }
+            
+            // Check withdrawal eligibility
+            db.collection('users').doc(currentUser.uid).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        const successfulReferrals = userData.successfulReferrals || 0;
+                        
+                        if (!userData.hasDeposited && successfulReferrals < 5) {
+                            showToast('You need at least 5 successful referrals to withdraw (or make a deposit)', 'error');
+                            return;
+                        }
+                        
+                        // Submit withdrawal request
+                        return db.collection('withdrawalRequests').add({
+                            userId: currentUser.uid,
+                            amount: amount,
+                            paymentMethod: paymentMethod,
+                            accountNumber: accountNumber,
+                            status: 'pending',
+                            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    }
+                })
+                .then(() => {
+                    showToast('Withdrawal request submitted! It will be processed within 24 hours.', 'success');
+                    document.getElementById('withdrawAmount').value = '';
+                    document.getElementById('accountNumber').value = '';
+                    
+                    // Switch to dashboard
+                    switchTab('dashboard-tab');
+                })
+                .catch((error) => {
+                    showToast('Error submitting withdrawal: ' + error.message, 'error');
+                });
+        }
+
+        // Initialize packages with new design
+        function initializePackages() {
+            const packages = [
+                { id: 1, name: "Package 1", price: 1000, dailyIncome: 50, duration: 30, totalIncome: 1500, profit: 500, premium: false },
+                { id: 2, name: "Package 2", price: 2000, dailyIncome: 120, duration: 30, totalIncome: 3600, profit: 1600, premium: false },
+                { id: 3, name: "Package 3", price: 5000, dailyIncome: 350, duration: 30, totalIncome: 10500, profit: 5500, premium: true },
+                { id: 4, name: "Package 4", price: 10000, dailyIncome: 800, duration: 30, totalIncome: 24000, profit: 14000, premium: true },
+                { id: 5, name: "Package 5", price: 15000, dailyIncome: 1300, duration: 30, totalIncome: 39000, profit: 24000, premium: true },
+                { id: 6, name: "Package 6", price: 20000, dailyIncome: 1800, duration: 30, totalIncome: 54000, profit: 34000, premium: true },
+                { id: 7, name: "Package 7", price: 25000, dailyIncome: 2400, duration: 30, totalIncome: 72000, profit: 47000, premium: true },
+                { id: 8, name: "Package 8", price: 30000, dailyIncome: 3000, duration: 30, totalIncome: 90000, profit: 60000, premium: true },
+                { id: 9, name: "Package 9", price: 40000, dailyIncome: 3600, duration: 30, totalIncome: 108000, profit: 68000, premium: true, vip: true },
+                { id: 10, name: "Package 10", price: 50000, dailyIncome: 4000, duration: 30, totalIncome: 120000, profit: 70000, premium: true, vip: true }
+            ];
+            
+            const packagesContainer = document.getElementById('packagesContainer');
+            packagesContainer.innerHTML = '';
+            
+            packages.forEach(pkg => {
+                const packageCard = document.createElement('div');
+                let cardClass = 'package-card';
+                if (pkg.premium) cardClass += ' premium';
+                if (pkg.vip) cardClass += ' vip';
+                
+                // Check if user can afford this package (using both adBalance and mainBalance)
+                const totalAvailableBalance = adBalance + mainBalance;
+                const canAfford = totalAvailableBalance >= pkg.price;
+                const buttonText = canAfford ? translations[currentLanguage].purchase_now : translations[currentLanguage].insufficient_balance;
+                const buttonClass = canAfford ? 'btn' : 'btn:disabled';
+                
+                packageCard.className = cardClass;
+                packageCard.innerHTML = `
+                    <div class="package-card-header">
+                        <div class="package-name">${pkg.name}</div>
+                        ${pkg.premium ? '<div class="package-badge">PREMIUM</div>' : ''}
+                    </div>
+                    <div class="package-price">৳${pkg.price.toLocaleString()}</div>
+                    <div class="package-details">
+                        <div class="package-detail">
+                            <span><i class="fas fa-coins"></i> ${translations[currentLanguage].daily_income}</span>
+                            <span>৳${pkg.dailyIncome}</span>
+                        </div>
+                        <div class="package-detail">
+                            <span><i class="fas fa-calendar-alt"></i> ${translations[currentLanguage].duration}</span>
+                            <span>${pkg.duration} ${translations[currentLanguage].duration.includes('দিন') ? 'দিন' : 'days'}</span>
+                        </div>
+                        <div class="package-detail">
+                            <span><i class="fas fa-chart-line"></i> ${translations[currentLanguage].total_income}</span>
+                            <span>৳${pkg.totalIncome.toLocaleString()}</span>
+                        </div>
+                        <div class="package-detail">
+                            <span><i class="fas fa-money-bill-wave"></i> ${translations[currentLanguage].profit}</span>
+                            <span>৳${pkg.profit.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <button class="${buttonClass}" onclick="purchasePackage(${pkg.id})" ${!canAfford ? 'disabled' : ''}>
+                        ${buttonText}
+                    </button>
+                `;
+                packagesContainer.appendChild(packageCard);
+            });
+        }
+
+        // Purchase package using both adBalance and mainBalance
+        function purchasePackage(packageId) {
+            if (!currentUser) return;
+            
+            // Get package details
+            const packages = [
+                { id: 1, name: "Package 1", price: 1000, dailyIncome: 50, duration: 30, totalIncome: 1500, profit: 500, premium: false },
+                { id: 2, name: "Package 2", price: 2000, dailyIncome: 120, duration: 30, totalIncome: 3600, profit: 1600, premium: false },
+                { id: 3, name: "Package 3", price: 5000, dailyIncome: 350, duration: 30, totalIncome: 10500, profit: 5500, premium: true },
+                { id: 4, name: "Package 4", price: 10000, dailyIncome: 800, duration: 30, totalIncome: 24000, profit: 14000, premium: true },
+                { id: 5, name: "Package 5", price: 15000, dailyIncome: 1300, duration: 30, totalIncome: 39000, profit: 24000, premium: true },
+                { id: 6, name: "Package 6", price: 20000, dailyIncome: 1800, duration: 30, totalIncome: 54000, profit: 34000, premium: true },
+                { id: 7, name: "Package 7", price: 25000, dailyIncome: 2400, duration: 30, totalIncome: 72000, profit: 47000, premium: true },
+                { id: 8, name: "Package 8", price: 30000, dailyIncome: 3000, duration: 30, totalIncome: 90000, profit: 60000, premium: true },
+                { id: 9, name: "Package 9", price: 40000, dailyIncome: 3600, duration: 30, totalIncome: 108000, profit: 68000, premium: true, vip: true },
+                { id: 10, name: "Package 10", price: 50000, dailyIncome: 4000, duration: 30, totalIncome: 120000, profit: 70000, premium: true, vip: true }
+            ];
+            
+            const pkg = packages.find(p => p.id === packageId);
+            
+            if (!pkg) {
+                showToast('Package not found', 'error');
+                return;
+            }
+            
+            // Check if user has sufficient balance (using both adBalance and mainBalance)
+            const totalAvailableBalance = adBalance + mainBalance;
+            if (totalAvailableBalance < pkg.price) {
+                showToast('Insufficient balance to purchase this package', 'error');
+                return;
+            }
+            
+            // Use adBalance first, then mainBalance
+            const adBalanceUsed = Math.min(adBalance, pkg.price);
+            const mainBalanceUsed = pkg.price - adBalanceUsed;
+            
+            // Update balances and create package purchase
+            db.collection('users').doc(currentUser.uid).update({
+                adBalance: firebase.firestore.FieldValue.increment(-adBalanceUsed),
+                mainBalance: firebase.firestore.FieldValue.increment(-mainBalanceUsed),
+                hasDeposited: true
+            })
+            .then(() => {
+                // Create package purchase record
+                return db.collection('packagePurchases').add({
+                    userId: currentUser.uid,
+                    packageId: pkg.id,
+                    packageName: pkg.name,
+                    price: pkg.price,
+                    dailyIncome: pkg.dailyIncome,
+                    duration: pkg.duration,
+                    totalIncome: pkg.totalIncome,
+                    purchaseDate: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'active'
+                });
+            })
+            .then(() => {
+                // Add package to user's active packages
+                return db.collection('users').doc(currentUser.uid).update({
+                    activePackages: firebase.firestore.FieldValue.arrayUnion({
+                        packageId: pkg.id,
+                        packageName: pkg.name,
+                        purchaseDate: new Date(),
+                        status: 'active',
+                        dailyIncome: pkg.dailyIncome
+                    })
+                });
+            })
+            .then(() => {
+                showToast(`Successfully purchased ${pkg.name}!`, 'success');
+                loadUserData(); // Refresh user data
+                initializePackages(); // Refresh packages display
+            })
+            .catch((error) => {
+                showToast('Error purchasing package: ' + error.message, 'error');
+            });
+        }
+
+        // Update user profile
+        function updateProfile() {
+            const name = document.getElementById('profileName').value;
+            const gender = document.getElementById('profileGender').value;
+            const phone = document.getElementById('profilePhone').value;
+            
+            if (currentUser) {
+                db.collection('users').doc(currentUser.uid).update({
+                    name: name,
+                    gender: gender,
+                    phone: phone
+                })
+                .then(() => {
+                    showToast('Profile updated successfully!', 'success');
+                    loadUserData(); // Refresh to show updated name
+                })
+                .catch((error) => {
+                    showToast('Error updating profile: ' + error.message, 'error');
+                });
+            }
+        }
+
+        // Logout function
+        function logout() {
+            auth.signOut().then(() => {
+                showToast('Logged out successfully', 'success');
+                currentUser = null;
+            }).catch((error) => {
+                showToast('Error logging out: ' + error.message, 'error');
+            });
+        }
+
+        // Real-time listener for deposit approvals
+        function setupDepositListener() {
+            if (!currentUser) return;
+            
+            db.collection('depositRequests')
+                .where('userId', '==', currentUser.uid)
+                .where('status', '==', 'approved')
+                .onSnapshot((snapshot) => {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            const deposit = change.doc.data();
+                            showToast(`Deposit of ৳${deposit.amount} approved!`, 'success');
+                            
+                            // Add funds to user's main balance
+                            db.collection('users').doc(currentUser.uid).update({
+                                mainBalance: firebase.firestore.FieldValue.increment(deposit.amount),
+                                totalIncome: firebase.firestore.FieldValue.increment(deposit.amount),
+                                hasDeposited: true
+                            }).then(() => {
+                                loadUserData();
+                            });
+                        }
+                    });
+                });
+        }
+
+        // Initialize deposit listener when user logs in
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                setupDepositListener();
+            }
+        });
+    </script>
+</body>
+</html>
+<script type='text/javascript' src='//pl27820226.effectivegatecpm.com/cd/5a/7f/cd5a7f4af2425d91e9e18cd9e41a9364.js'></script>
+<script type='text/javascript' src='//pl27820492.effectivegatecpm.com/9a/98/c1/9a98c16c0304d45b38f1d47f369fa577.js'></script>
+<script type='text/javascript' src='//pl27820407.effectivegatecpm.com/0f/79/dc/0f79dc0a1a92af8b153792804c15b2b6.js'></script>
